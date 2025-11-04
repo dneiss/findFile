@@ -1,10 +1,67 @@
-This is a Python program to find a specific file in all version of a git repository. This should find all matching files (for instance, if filename changed but contents are same) and in _any_ path in the repo.
+Git File Finder
+================
 
-Invoke as follows:
-
-findFile.py repoPath filePath
-
-Uses the gitPython module. To install that "sudo pip install gitpython --upgrade"
+This is a Python program to find a specific file in all versions of a git repository.
+This tool finds all matching files (for instance, if filename changed but contents are same)
+and in any path in the repo.
 
 
-It does this by doing a rev-list from HEAD (could change this to an --all or specific refs) searching for the file SHA. 
+Installation
+------------
+Requires the gitPython module. To install:
+
+    sudo pip install gitpython --upgrade
+
+
+Usage
+-----
+Basic usage:
+
+    findFile.py repoPath filePath
+
+With options:
+
+    findFile.py [-h] [-a] [-v] repo_path file_path
+
+Positional arguments:
+  repo_path      Path to the git repository
+  file_path      Path to the file to search for
+
+Options:
+  -h, --help     Show help message and exit
+  -a, --all      Search all branches (not just HEAD lineage)
+  -v, --verbose  Show verbose progress information
+
+
+Examples
+--------
+Search for a file in HEAD lineage only:
+
+    ./findFile.py /path/to/repo /path/to/file.txt
+
+Search for a file across all branches with verbose output:
+
+    ./findFile.py -a -v /path/to/repo /path/to/file.txt
+
+
+How It Works
+------------
+The script uses git hash-object to compute the SHA-1 hash of the target file,
+then performs a rev-list search through commits, using ls-tree to examine each
+commit's file tree. Any file with a matching hash is reported, regardless of
+its name or location in the repository.
+
+This allows you to:
+- Find files that have been moved or renamed
+- Track a file's history even after path changes
+- Locate all instances of identical content across the repository history
+
+
+Features
+--------
+- Comprehensive error handling for invalid repositories and missing files
+- Safe parsing of git command output with proper validation
+- Progress indicator for large repositories (with -v flag)
+- Support for searching all branches or just HEAD lineage
+- Clear error messages and "no matches found" feedback
+- Robust handling of edge cases (empty repos, malformed output, etc.)
